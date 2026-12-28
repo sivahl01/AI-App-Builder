@@ -19,7 +19,7 @@
 <label class="field" for="appname">Appnavn</label><input id="appname" type="text" value="Min nye app">
 <label class="field" for="style">Designstil</label><select id="style"><option value="green">Moderne grønn</option><option value="blue">Blå og minimalistisk</option><option value="purple">Lilla og kreativ</option><option value="light">Lys og enkel</option></select>
 <label class="field">Last opp bilder</label><label class="upload">＋ Velg bilder fra enheten<input id="images" type="file" accept="image/*" multiple></label><div class="gallery" id="gallery"></div>
-<div class="box" style="margin-top:16px;padding:13px;background:#0b140e"><h2 style="font-size:14px">Lokal AI</h2><p class="sub" style="margin-bottom:10px">Kjører på enheten din. Ingen API-nøkkel eller betaling per melding.</p><button class="btn ghost wide" id="loadAI">Last inn AI-modell</button><div class="status" id="aiStatus" aria-live="polite">AI-modellen er ikke lastet inn.</div></div><div class="actions"><button class="btn primary wide" id="generate">✦ Bygg app</button></div><div class="actions"><button class="btn ghost wide" id="reset">Nullstill</button></div>
+<div class="box" style="margin-top:16px;padding:13px;background:#0b140e"><h2 style="font-size:14px">Lokal AI</h2><p class="sub" style="margin-bottom:10px">Kjører på enheten din. Ingen API-nøkkel eller betaling per melding.</p><button class="btn ghost wide" id="loadAI">Last inn AI-modell</button><div class="status" id="aiStatus" aria-live="polite">AI-modellen er ikke lastet inn.</div><div id="aiProgressWrap" style="display:none;margin-top:10px"><div style="height:9px;background:#1b2b20;border:1px solid #31583d;border-radius:20px;overflow:hidden"><div id="aiProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#31b968,#79efa0);border-radius:20px;transition:width .25s"></div></div><div id="aiProgressText" style="font-size:11px;color:#9db5a3;margin-top:6px">0 %</div></div></div><div class="actions"><button class="btn primary wide" id="generate">✦ Bygg app</button></div><div class="actions"><button class="btn ghost wide" id="reset">Nullstill</button></div>
 <div class="status" id="status" aria-live="polite"></div>
 <p class="hint">Lokal AI krever WebGPU og laster ned en modell første gang. Hvis enheten ikke støtter dette, kan du fortsatt bruke startmalene.</p>
 </aside>
@@ -69,9 +69,9 @@ loadButton.addEventListener('click',async()=>{
   const chosen=available.find(m=>/Qwen.*0\.5B/i.test(m.model_id))||available.find(m=>/Qwen.*0\.5/i.test(m.model_id));
   if(!chosen)throw new Error('Fant ingen liten Qwen-modell i modellbiblioteket.');
   window.localAIEngine=await webllm.CreateMLCEngine(chosen.model_id,{
-   initProgressCallback:p=>{aiStatus.textContent=p.text||'Laster ned AI-modellen…'}
+   initProgressCallback:p=>{aiStatus.textContent=p.text||'Laster ned AI-modellen…';const wrap=document.getElementById('aiProgressWrap'),bar=document.getElementById('aiProgressBar'),label=document.getElementById('aiProgressText');wrap.style.display='block';const pct=Math.max(0,Math.min(100,Math.round((Number(p.progress)||0)*100)));bar.style.width=pct+'%';label.textContent=pct+' % – '+(p.text||'Laster inn modellen')}
   });
-  aiStatus.textContent='Lokal AI er klar. Du kan nå bygge appen med AI.';
+  aiStatus.textContent='Lokal AI er klar. Du kan nå bygge appen med AI.';document.getElementById('aiProgressWrap').style.display='block';document.getElementById('aiProgressBar').style.width='100%';document.getElementById('aiProgressText').textContent='100 % – Klar';
   loadButton.textContent='AI er klar';
  }catch(e){
   aiStatus.textContent='Kunne ikke starte lokal AI: '+(e.message||'Ukjent feil')+'. Sjekk WebGPU og prøv igjen.';
