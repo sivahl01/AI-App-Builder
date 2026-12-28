@@ -60,7 +60,8 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelect
 $('images').onchange=async e=>{for(const f of [...e.target.files]){if(!f.type.startsWith('image/'))continue;if(f.size>5*1024*1024){$('status').textContent=f.name+' er større enn 5 MB.';continue}const data=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});uploaded.push(data);persistProject();const im=document.createElement('img');im.src=data;im.className='thumb';im.alt='Opplastet bilde';$('gallery').append(im)}$('status').textContent=uploaded.length+' bilde(r) klart.'};
 $('download').onclick=()=>{const src=$('code').value||makeApp();const blob=new Blob([src],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(($('appname').value||'min-app').toLowerCase().replace(/[^a-z0-9æøå-]+/g,'-'))+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('reset').onclick=()=>{if(!confirm('Vil du nullstille prosjektet?'))return;$('idea').value='';$('appname').value='Min nye app';$('code').value='';uploaded=[];$('gallery').innerHTML='';$('preview').srcdoc='';localStorage.removeItem(PROJECT_KEY);$('status').textContent='Arbeidsflaten er nullstilt.'};
-restoreProject();\n$('preview').srcdoc=$('code').value?$('code').value:'<html><body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#526257"><div style="text-align:center"><h2>Appen din vises her</h2><p>Beskriv ideen og trykk «Bygg app».</p></div></body></html>';
+restoreProject();
+$('preview').srcdoc=$('code').value?$('code').value:'<html><body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#526257"><div style="text-align:center"><h2>Appen din vises her</h2><p>Beskriv ideen og trykk «Bygg app».</p></div></body></html>';
 </script>
 
 <script type="module">
