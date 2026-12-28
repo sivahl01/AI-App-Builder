@@ -58,10 +58,13 @@ restoreProject();\n$('preview').srcdoc=$('code').value?$('code').value:'<html><b
 <script type="module">
 const loadButton=document.getElementById('loadAI');
 const aiStatus=document.getElementById('aiStatus');
+let aiLoadStarted=0;
+function formatRemaining(seconds){if(!Number.isFinite(seconds)||seconds<0)return "Beregner tidsbruk…";seconds=Math.ceil(seconds);if(seconds<60)return "Ca. "+seconds+" sek igjen";return "Ca. "+Math.floor(seconds/60)+" min "+(seconds%60)+" sek igjen"}
 loadButton.addEventListener('click',async()=>{
  if(window.localAIEngine){aiStatus.textContent='Lokal AI er klar.';return}
  if(!('gpu' in navigator)){aiStatus.textContent='Denne nettleseren støtter ikke WebGPU. Prøv en oppdatert nettleser på en kompatibel enhet.';return}
  loadButton.disabled=true;
+ aiLoadStarted=Date.now();
  try{
   aiStatus.textContent='Kobler til AI-motoren…';
   const webllm=await import('https://esm.run/@mlc-ai/web-llm');
@@ -69,9 +72,9 @@ loadButton.addEventListener('click',async()=>{
   const chosen=available.find(m=>/Qwen.*0\.5B/i.test(m.model_id))||available.find(m=>/Qwen.*0\.5/i.test(m.model_id));
   if(!chosen)throw new Error('Fant ingen liten Qwen-modell i modellbiblioteket.');
   window.localAIEngine=await webllm.CreateMLCEngine(chosen.model_id,{
-   initProgressCallback:p=>{aiStatus.textContent=p.text||'Laster ned AI-modellen…';const wrap=document.getElementById('aiProgressWrap'),bar=document.getElementById('aiProgressBar'),label=document.getElementById('aiProgressText');wrap.style.display='block';const pct=Math.max(0,Math.min(100,Math.round((Number(p.progress)||0)*100)));bar.style.width=pct+'%';label.textContent=pct+' % – '+(p.text||'Laster inn modellen')}
+   initProgressCallback:p=>{aiStatus.textContent=p.text||'Laster ned AI-modellen…';const wrap=document.getElementById('aiProgressWrap'),bar=document.getElementById('aiProgressBar'),label=document.getElementById('aiProgressText');wrap.style.display='block';const progress=Math.max(0,Math.min(1,Number(p.progress)||0)),pct=Math.round(progress*100);bar.style.width=pct+'%';const elapsed=(Date.now()-aiLoadStarted)/1000,remaining=progress>0.01?elapsed*(1-progress)/progress:NaN;label.textContent=pct+' % · '+formatRemaining(remaining)}
   });
-  aiStatus.textContent='Lokal AI er klar. Du kan nå bygge appen med AI.';document.getElementById('aiProgressWrap').style.display='block';document.getElementById('aiProgressBar').style.width='100%';document.getElementById('aiProgressText').textContent='100 % – Klar';
+  aiStatus.textContent='Lokal AI er klar. Du kan nå bygge appen med AI.';document.getElementById('aiProgressWrap').style.display='block';document.getElementById('aiProgressBar').style.width='100%';document.getElementById('aiProgressText').textContent='100 % – Ferdig';
   loadButton.textContent='AI er klar';
  }catch(e){
   aiStatus.textContent='Kunne ikke starte lokal AI: '+(e.message||'Ukjent feil')+'. Sjekk WebGPU og prøv igjen.';
